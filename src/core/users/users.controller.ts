@@ -1,3 +1,4 @@
+
 import { Body, Controller, Get, Param, Post } from '@nestjs/common';
 import { UsersService } from './users.service';
 import { CreateUserDto } from './dto/create-user.dto';
@@ -9,6 +10,11 @@ export class UsersController {
     @Post()
     create(@Body() body: CreateUserDto) {
         return this.usersService.create(body);
+    }
+
+    @Get()
+    findAll() {
+        return this.usersService.findAll();
     }
 
     @Get(':id')

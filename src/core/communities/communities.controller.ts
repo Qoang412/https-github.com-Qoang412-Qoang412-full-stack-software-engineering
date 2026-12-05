@@ -1,5 +1,4 @@
-﻿import {
-    BadRequestException,
+import {
     Body,
     Controller,
     Get,
@@ -9,7 +8,9 @@
 } from '@nestjs/common';
 
 import { CommunitiesService } from './communities.service';
-import { Community, CreateCommunityInput } from './community.type';
+import { CreateCommunityDto } from './dto/create-community.dto';
+import { JoinCommunityDto } from './dto/join-community.dto';
+import { ParseObjectIdPipe } from '../common/parse-object-id.pipe';
 
 @Controller('api/communities')
 export class CommunitiesController {
@@ -18,35 +19,27 @@ export class CommunitiesController {
     ) {}
 
     @Get()
-    findAll(@Query('search') search?: string): Community[] {
+    findAll(@Query('search') search?: string) {
         return this.communitiesService.findAll(search);
     }
 
     @Get(':id')
-    findOne(@Param('id') id: string): Community {
+    findOne(
+        @Param('id', ParseObjectIdPipe) id: string,
+    ) {
         return this.communitiesService.findOne(id);
     }
 
     @Post()
-    create(@Body() body: CreateCommunityInput): Community {
-        if (
-            !body ||
-            typeof body.name !== 'string' ||
-            !body.name.trim() ||
-            typeof body.description !== 'string' ||
-            !body.description.trim() ||
-            typeof body.type !== 'string' ||
-            !body.type.trim()
-        ) {
-            throw new BadRequestException(
-                'Name, description and type are required.',
-            );
-        }
+    create(@Body() dto: CreateCommunityDto) {
+        return this.communitiesService.create(dto);
+    }
 
-        return this.communitiesService.create({
-            name: body.name.trim(),
-            description: body.description.trim(),
-            type: body.type.trim(),
-        });
+    @Post(':id/members')
+    join(
+        @Param('id', ParseObjectIdPipe) id: string,
+        @Body() dto: JoinCommunityDto,
+    ) {
+        return this.communitiesService.join(id, dto.userId);
     }
 }
