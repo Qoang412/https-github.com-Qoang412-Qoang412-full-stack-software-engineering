@@ -32,6 +32,19 @@ export class User {
     email: string;
 
     @Prop({
+        required: true,
+        select: false,
+    })
+    passwordHash: string;
+
+    @Prop({
+        type: String,
+        select: false,
+        default: null,
+    })
+    refreshTokenHash?: string | null;
+
+    @Prop({
         type: UserProfileSchema,
         default: {},
     })
@@ -42,3 +55,11 @@ export class User {
 }
 
 export const UserSchema = SchemaFactory.createForClass(User);
+
+UserSchema.set('toJSON', {
+    transform: (_document, returnedObject) => {
+        Reflect.deleteProperty(returnedObject, 'passwordHash');
+        delete returnedObject.refreshTokenHash;
+        return returnedObject;
+    },
+});

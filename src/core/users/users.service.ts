@@ -16,6 +16,42 @@ export class UsersService {
         return user.save();
     }
 
+    async createWithPassword(
+        input: CreateUserDto,
+        passwordHash: string,
+    ): Promise<UserDocument> {
+        const user = new this.userModel({
+            ...input,
+            passwordHash,
+        });
+        return user.save();
+    }
+
+    async findByEmailForAuth(email: string): Promise<UserDocument | null> {
+        return this.userModel
+            .findOne({ email: email.toLowerCase() })
+            .select('+passwordHash +refreshTokenHash')
+            .exec();
+    }
+
+    async findByIdForAuth(id: string): Promise<UserDocument | null> {
+        return this.userModel
+            .findById(id)
+            .select('+passwordHash +refreshTokenHash')
+            .exec();
+    }
+
+    async updateRefreshTokenHash(
+        id: string,
+        refreshTokenHash: string | null,
+    ): Promise<void> {
+        await this.userModel.findByIdAndUpdate(
+            id,
+            { refreshTokenHash },
+            { new: true },
+        ).exec();
+    }
+
     async findOne(id: string): Promise<UserDocument> {
         const user = await this.userModel.findById(id).exec();
 

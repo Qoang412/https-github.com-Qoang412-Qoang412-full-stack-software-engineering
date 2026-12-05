@@ -28,18 +28,18 @@ export class CommunitiesService {
             .replace(/(^-|-$)/g, '');
     }
 
-    async create(dto: CreateCommunityDto) {
+    async create(dto: CreateCommunityDto, userId: string) {
         try {
             const community = await this.communities.create({
                 name: dto.name,
                 description: dto.description,
                 type: dto.type,
-                createdBy: dto.createdBy,
+                createdBy: userId,
                 slug: this.slugify(dto.name),
             });
 
             await this.memberships.create({
-                user: dto.createdBy,
+                user: userId,
                 community: community._id,
                 role: 'admin',
             });

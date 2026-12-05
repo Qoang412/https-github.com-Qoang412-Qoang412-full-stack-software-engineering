@@ -1,6 +1,6 @@
+
 import {
     IsIn,
-    IsMongoId,
     IsNotEmpty,
     IsString,
 } from 'class-validator';
@@ -17,7 +17,4 @@ export class CreateCommunityDto {
     @IsString()
     @IsIn(['estate', 'school', 'cooperative', 'other'])
     type: string;
-
-    @IsMongoId()
-    createdBy: string;
 }
